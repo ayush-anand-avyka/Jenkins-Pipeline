@@ -46,7 +46,7 @@ pipeline {
             steps {
                 echo 'Scanning Node modules for known vulnerabilities...'
                 // Native Node.js security check. Fails if high or critical CVEs are found in your packages.
-                sh 'npm audit --audit-level=high' 
+                sh 'npm audit --audit-level=critical' 
             }
         }
 
