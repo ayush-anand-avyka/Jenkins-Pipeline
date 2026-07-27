@@ -31,7 +31,7 @@ pipeline {
         stage('2. Secret Scanning (Gitleaks)') {
             steps {
                 echo 'Ensuring no hardcoded secrets or API keys exist...'
-                sh 'docker run --rm -v ${WORKSPACE}:/path zricethezav/gitleaks:latest detect --source="/path" -v'
+                sh "docker run --rm -v \"${WORKSPACE}:/path\" zricethezav/gitleaks:latest detect --source=\"/path\" -v"
             }
         }
 
@@ -137,15 +137,15 @@ pipeline {
         }
     }
 
-    post {
+  post {
         always {
             cleanWs()
         }
         success {
-            slackSend color: 'good', message: "✅ SUCCESS: Node.js app '${env.JOB_NAME}' is secured and deployed."
+            echo "✅ SUCCESS: Node.js app '${env.JOB_NAME}' is secured and deployed."
         }
         failure {
-            slackSend color: 'danger', message: "🚨 FAILED: Node.js app '${env.JOB_NAME}' failed the pipeline."
+            echo "🚨 FAILED: Node.js app '${env.JOB_NAME}' failed the pipeline."
         }
     }
 }
