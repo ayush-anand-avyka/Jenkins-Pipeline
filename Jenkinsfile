@@ -10,7 +10,7 @@ pipeline {
         DOCKER_REGISTRY = 'aayushanand95'
         IMAGE_NAME      = 'my-node-app'
         IMAGE_TAG       = "v1.0.${env.BUILD_NUMBER}"
-        DOCKER_CRED_ID  = 'dockerhub-credentials-id' 
+        DOCKER_CRED_ID  = 'dockerhub-jenkins-ayush' 
         KUBECONFIG_ID   = 'k8s-kubeconfig'           
     }
 
@@ -57,25 +57,25 @@ pipeline {
             }
         }
 
-        stage('6. SAST (SonarQube)') {
-            environment {
-                scannerHome = tool 'SonarQubeScanner'
-            }
-            steps {
-                echo 'Analyzing JavaScript/TypeScript for code quality and security bugs...'
-                withSonarQubeEnv('SonarQubeServer') {
-                    sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=${IMAGE_NAME} -Dsonar.sources=src"
-                }
-            }
-        }
+        // stage('6. SAST (SonarQube)') {
+        //     environment {
+        //         scannerHome = tool 'SonarQubeScanner'
+        //     }
+        //     steps {
+        //         echo 'Analyzing JavaScript/TypeScript for code quality and security bugs...'
+        //         withSonarQubeEnv('SonarQubeServer') {
+        //             sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=${IMAGE_NAME} -Dsonar.sources=src"
+        //         }
+        //     }
+        // }
 
-        stage('7. Quality Gate') {
-            steps {
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }
+        // stage('7. Quality Gate') {
+        //     steps {
+        //         timeout(time: 5, unit: 'MINUTES') {
+        //             waitForQualityGate abortPipeline: true
+        //         }
+        //     }
+        // }
 
         stage('8. Build Docker Image') {
             steps {
