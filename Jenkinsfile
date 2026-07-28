@@ -106,13 +106,22 @@ pipeline {
         }
 
         stage('11. Deploy to Staging') {
-            steps {
-                echo 'Deploying Node app to Staging...'
-                withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG')]) {
-                    sh "kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig $KUBECONFIG -n staging"
-                }
+        steps {
+            echo 'Deploying Node app to Staging...'
+            // Renamed variable to KUBECONFIG_FILE to avoid conflicts
+            withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG_FILE')]) {
+                sh """
+                # 1. Download kubectl directly into the Jenkins workspace
+                curl -sLO "https://dl.k8s.io/release/v1.29.2/bin/linux/amd64/kubectl"
+                chmod +x ./kubectl
+                
+                # 2. Use the local ./kubectl to update the deployment
+                # Notice the \\$ before KUBECONFIG_FILE to fix the Jenkins security warning
+                ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \\$KUBECONFIG_FILE -n staging
+                """
             }
         }
+    }
 
         stage('12. DAST (OWASP ZAP)') {
             steps {
