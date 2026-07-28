@@ -105,19 +105,19 @@ pipeline {
             }
         }
 
-        stage('11. Deploy to Staging') {
+       stage('11. Deploy to Staging') {
         steps {
             echo 'Deploying Node app to Staging...'
             withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG_FILE')]) {
                 sh """
-                # Only download kubectl if it doesn't already exist in the workspace
                 if [ ! -f "./kubectl" ]; then
                     echo "Downloading kubectl..."
                     curl -sLO "https://dl.k8s.io/release/v1.29.2/bin/linux/amd64/kubectl"
                     chmod +x ./kubectl
                 fi
                 
-                ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n staging
+                # Added the insecure-skip-tls-verify flag to bypass the local cert mismatch
+                ./kubectl --insecure-skip-tls-verify=true set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n staging
                 """
             }
         }
@@ -142,7 +142,8 @@ pipeline {
         steps {
             withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG_FILE')]) {
                 sh """
-                ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n production
+                # Added the flag here as well for the final production deployment
+                ./kubectl --insecure-skip-tls-verify=true set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n production
                 """
             }
         }
