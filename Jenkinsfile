@@ -110,12 +110,11 @@ pipeline {
             echo 'Deploying Node app to Staging...'
             withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG_FILE')]) {
                 sh """
-                # Download kubectl
                 curl -sLO "https://dl.k8s.io/release/v1.29.2/bin/linux/amd64/kubectl"
                 chmod +x ./kubectl
                 
-                # Deploy using a single backslash for the secret variable
-                ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \$KUBECONFIG_FILE -n staging
+                # Notice the quotes around "\$KUBECONFIG_FILE"
+                ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n staging
                 """
             }
         }
@@ -124,7 +123,6 @@ pipeline {
     stage('12. DAST (OWASP ZAP)') {
         steps {
             echo 'Running Dynamic tests against the live Node app...'
-            // If you hit a connection error here next, we can comment this stage out to focus on the deployment!
             sh 'docker run -t owasp/zap2docker-stable zap-baseline.py -t http://staging.my-node-app.local || true'
         }
     }
@@ -141,12 +139,12 @@ pipeline {
         steps {
             withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG_FILE')]) {
                 sh """
-                # We reuse the ./kubectl we downloaded in Stage 11
-                ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \$KUBECONFIG_FILE -n production
+                # Notice the quotes here too!
+                ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n production
                 """
-                }
             }
-        }   
+        }
+    }
     }
 
   post {
