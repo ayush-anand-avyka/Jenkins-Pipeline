@@ -110,10 +110,13 @@ pipeline {
             echo 'Deploying Node app to Staging...'
             withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG_FILE')]) {
                 sh """
-                curl -sLO "https://dl.k8s.io/release/v1.29.2/bin/linux/amd64/kubectl"
-                chmod +x ./kubectl
+                # Only download kubectl if it doesn't already exist in the workspace
+                if [ ! -f "./kubectl" ]; then
+                    echo "Downloading kubectl..."
+                    curl -sLO "https://dl.k8s.io/release/v1.29.2/bin/linux/amd64/kubectl"
+                    chmod +x ./kubectl
+                fi
                 
-                # Notice the quotes around "\$KUBECONFIG_FILE"
                 ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n staging
                 """
             }
@@ -139,7 +142,6 @@ pipeline {
         steps {
             withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG_FILE')]) {
                 sh """
-                # Notice the quotes here too!
                 ./kubectl set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n production
                 """
             }
