@@ -116,8 +116,8 @@ pipeline {
                     chmod +x ./kubectl
                 fi
                 
-                # Added the insecure-skip-tls-verify flag to bypass the local cert mismatch
-                ./kubectl --insecure-skip-tls-verify=true set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n staging
+                # Notice the "*=" which automatically targets the correct container inside the deployment
+                ./kubectl --insecure-skip-tls-verify=true set image deployment/${IMAGE_NAME} \"*=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}\" --kubeconfig \"\$KUBECONFIG_FILE\" -n staging
                 """
             }
         }
@@ -142,8 +142,7 @@ pipeline {
         steps {
             withCredentials([file(credentialsId: "${KUBECONFIG_ID}", variable: 'KUBECONFIG_FILE')]) {
                 sh """
-                # Added the flag here as well for the final production deployment
-                ./kubectl --insecure-skip-tls-verify=true set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} --kubeconfig \"\$KUBECONFIG_FILE\" -n production
+                ./kubectl --insecure-skip-tls-verify=true set image deployment/${IMAGE_NAME} \"*=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}\" --kubeconfig \"\$KUBECONFIG_FILE\" -n production
                 """
             }
         }
